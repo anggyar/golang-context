@@ -54,6 +54,7 @@ func CreateCounter(ctx context.Context) chan int {
 			default:
 				destination <- counter
 				counter++
+				time.Sleep(1 * time.Second) //simulasi slow
 			}
 		}
 	}()
@@ -61,7 +62,7 @@ func CreateCounter(ctx context.Context) chan int {
 	return destination
 }
 
-func TestContextWithCancell(t *testing.T) {
+func TestContextWithCancel(t *testing.T) {
 	fmt.Println("Total goroutine", runtime.NumGoroutine())
 
 	parent := context.Background()
@@ -77,6 +78,24 @@ func TestContextWithCancell(t *testing.T) {
 	}
 
 	cancelFunc() // Mengirim sinyal cancel ke context
+	time.Sleep(2 * time.Second)
+
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+}
+
+func TestContextWithTimeout(t *testing.T) {
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+
+	parent := context.Background()
+	ctx, cancelFunc := context.WithTimeout(parent, 5*time.Second)
+
+	defer cancelFunc()
+	destination := CreateCounter(ctx)
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+
+	for n := range destination {
+		fmt.Println("Counter", n)
+	}
 	time.Sleep(2 * time.Second)
 
 	fmt.Println("Total goroutine", runtime.NumGoroutine())

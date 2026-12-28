@@ -100,3 +100,20 @@ func TestContextWithTimeout(t *testing.T) {
 
 	fmt.Println("Total goroutine", runtime.NumGoroutine())
 }
+func TestContextWithDeadline(t *testing.T) {
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+
+	parent := context.Background()
+	ctx, cancelFunc := context.WithDeadline(parent, time.Now().Add(5*time.Second))
+
+	defer cancelFunc()
+	destination := CreateCounter(ctx)
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+
+	for n := range destination {
+		fmt.Println("Counter", n)
+	}
+	time.Sleep(2 * time.Second)
+
+	fmt.Println("Total goroutine", runtime.NumGoroutine())
+}
